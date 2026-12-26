@@ -2,7 +2,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router-dom'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { PlanError } from '@/features/plan/errors'
 import { currentMonthKey, shiftMonthKey } from '@/lib/dates'
@@ -249,6 +249,10 @@ function amountOf(text: string): number {
 }
 
 beforeEach(() => {
+  // Los datos de prueba son de septiembre de 2026. Solo se falsea la fecha, no
+  // los temporizadores.
+  vi.useFakeTimers({ toFake: ['Date'] })
+  vi.setSystemTime(new Date(2026, 8, 12))
   useAccounts.mockReturnValue({ data: planAccounts })
   usePrimaryCurrency.mockReturnValue({ data: 'COP', isPending: false })
   usePlanMonth.mockReturnValue(resolved(planMonth))
@@ -275,6 +279,10 @@ beforeEach(() => {
   saveContributionLine.mockResolvedValue(undefined)
   toastError.mockClear()
   toastSuccess.mockClear()
+})
+
+afterEach(() => {
+  vi.useRealTimers()
 })
 
 const GRUPOS = ['Necesidades', 'Deseos', 'Ahorro', 'Inversión', 'Deuda']
